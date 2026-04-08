@@ -81,6 +81,12 @@ background:#e74c3c;
 .backup{
 background:#25D366;
 }
+
+.link{
+color:#2980b9;
+text-decoration:underline;
+word-break:break-all;
+}
 </style>
 
 </head>
@@ -104,6 +110,9 @@ background:#25D366;
 <textarea id="newSteps" placeholder="Steps"></textarea>
 <input type="text" id="newTime" placeholder="Time">
 
+<input type="text" id="newDownload" placeholder="Download Link (optional)">
+<textarea id="newNote" placeholder="Notes (extra details)"></textarea>
+
 <button onclick="addService()">Add Service</button>
 </div>
 
@@ -118,6 +127,9 @@ background:#25D366;
 <input type="text" id="editDocuments" placeholder="Documents">
 <textarea id="editSteps" placeholder="Steps"></textarea>
 <input type="text" id="editTime" placeholder="Time">
+
+<input type="text" id="editDownload" placeholder="Download Link">
+<textarea id="editNote" placeholder="Notes"></textarea>
 
 <button onclick="updateService()">Update Service</button>
 </div>
@@ -141,25 +153,7 @@ background:#25D366;
 
 <script>
 
-let services = JSON.parse(localStorage.getItem("services")) || [
-
-{
-name:"PAN Card",
-keywords:"pan nsdl uti",
-documents:"Aadhaar, Photo, Mobile",
-steps:"Login → Form → Payment → Submit",
-time:"10 mins"
-},
-
-{
-name:"GST Registration",
-keywords:"gst registration",
-documents:"Aadhaar, PAN, Bank, Photo",
-steps:"Part A → OTP → Part B → Upload → Submit",
-time:"30-45 mins"
-}
-
-];
+let services = JSON.parse(localStorage.getItem("services")) || [];
 
 function saveLocal(){
 localStorage.setItem("services", JSON.stringify(services));
@@ -175,9 +169,14 @@ if(s.name.toLowerCase().includes(input) || s.keywords.includes(input)){
 output += `
 <div class="result">
 <h3>${s.name}</h3>
+
 <p><span class="highlight">Documents:</span> ${s.documents}</p>
 <p><span class="highlight">Steps:</span> ${s.steps}</p>
 <p><span class="highlight">Time:</span> ${s.time}</p>
+
+${s.download ? `<p><span class="highlight">Download:</span> <a class="link" href="${s.download}" target="_blank">Open Link</a></p>` : ""}
+
+${s.note ? `<p><span class="highlight">Note:</span> ${s.note}</p>` : ""}
 
 <button class="small-btn" onclick="loadEdit(${i})">Edit</button>
 <button class="small-btn delete" onclick="deleteService(${i})">Delete</button>
@@ -203,7 +202,9 @@ name,
 keywords: document.getElementById("newKeywords").value,
 documents: document.getElementById("newDocuments").value,
 steps: document.getElementById("newSteps").value,
-time: document.getElementById("newTime").value
+time: document.getElementById("newTime").value,
+download: document.getElementById("newDownload").value,
+note: document.getElementById("newNote").value
 });
 
 saveLocal();
@@ -221,6 +222,8 @@ document.getElementById("editKeywords").value = s.keywords;
 document.getElementById("editDocuments").value = s.documents;
 document.getElementById("editSteps").value = s.steps;
 document.getElementById("editTime").value = s.time;
+document.getElementById("editDownload").value = s.download || "";
+document.getElementById("editNote").value = s.note || "";
 }
 
 /* UPDATE */
@@ -237,7 +240,9 @@ name: document.getElementById("editName").value,
 keywords: document.getElementById("editKeywords").value,
 documents: document.getElementById("editDocuments").value,
 steps: document.getElementById("editSteps").value,
-time: document.getElementById("editTime").value
+time: document.getElementById("editTime").value,
+download: document.getElementById("editDownload").value,
+note: document.getElementById("editNote").value
 };
 
 saveLocal();
@@ -254,7 +259,7 @@ searchService();
 }
 }
 
-/* WHATSAPP BACKUP */
+/* BACKUP */
 function backupWhatsApp(){
 let data = JSON.stringify(services);
 let message = encodeURIComponent("CSC Backup:\n" + data);
@@ -291,6 +296,8 @@ document.getElementById("newKeywords").value="";
 document.getElementById("newDocuments").value="";
 document.getElementById("newSteps").value="";
 document.getElementById("newTime").value="";
+document.getElementById("newDownload").value="";
+document.getElementById("newNote").value="";
 }
 
 function clearEditForm(){
@@ -300,6 +307,8 @@ document.getElementById("editKeywords").value="";
 document.getElementById("editDocuments").value="";
 document.getElementById("editSteps").value="";
 document.getElementById("editTime").value="";
+document.getElementById("editDownload").value="";
+document.getElementById("editNote").value="";
 }
 
 searchService();

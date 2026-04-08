@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>CSC Master Search Tool</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+font-family:Arial;
+background:#f4f6f9;
+padding:10px;
+}
+
+h2{
+text-align:center;
+color:#2c3e50;
+}
+
+.container{
+background:white;
+padding:15px;
+border-radius:10px;
+box-shadow:0 2px 8px rgba(0,0,0,0.08);
+margin-bottom:15px;
+}
+
+input, textarea{
+width:100%;
+padding:12px;
+margin:10px 0;
+border-radius:8px;
+border:2px solid #bfc9d1;
+font-size:16px;
+background:white;
+box-sizing:border-box;
+}
+
+input:focus, textarea:focus{
+border:2px solid #2c3e50;
+}
+
+.result{
+background:#ecf0f1;
+padding:10px;
+border-radius:5px;
+margin-top:10px;
+}
+
+.highlight{
+color:#e74c3c;
+font-weight:bold;
+}
+
+button{
+padding:10px;
+margin-top:5px;
+width:100%;
+border:none;
+border-radius:5px;
+background:#2c3e50;
+color:white;
+font-size:15px;
+}
+
+.small-btn{
+width:auto;
+padding:6px 10px;
+margin-top:5px;
+margin-right:5px;
+background:#555;
+color:white;
+border:none;
+border-radius:5px;
+}
+
+.delete{
+background:#e74c3c;
+}
+
+.backup{
+background:#25D366;
+}
+</style>
+
+</head>
+
+<body>
+
+<h2>CSC Master Search</h2>
+
+<!-- SEARCH -->
+<div class="container">
+<input type="text" id="search" placeholder="Search service (PAN, GST, ITR...)" onkeyup="searchService()">
+</div>
+
+<!-- ADD -->
+<div class="container">
+<h3>Add New Service</h3>
+
+<input type="text" id="newName" placeholder="Service Name">
+<input type="text" id="newKeywords" placeholder="Keywords">
+<input type="text" id="newDocuments" placeholder="Documents">
+<textarea id="newSteps" placeholder="Steps"></textarea>
+<input type="text" id="newTime" placeholder="Time">
+
+<button onclick="addService()">Add Service</button>
+</div>
+
+<!-- EDIT -->
+<div class="container">
+<h3>Edit Service</h3>
+
+<input type="hidden" id="editIndex">
+
+<input type="text" id="editName" placeholder="Service Name">
+<input type="text" id="editKeywords" placeholder="Keywords">
+<input type="text" id="editDocuments" placeholder="Documents">
+<textarea id="editSteps" placeholder="Steps"></textarea>
+<input type="text" id="editTime" placeholder="Time">
+
+<button onclick="updateService()">Update Service</button>
+</div>
+
+<!-- BACKUP -->
+<div class="container">
+<h3>Backup & Restore</h3>
+
+<button class="backup" onclick="backupWhatsApp()">Backup to WhatsApp</button>
+
+<textarea id="restoreBox" placeholder="Paste backup data here"></textarea>
+
+<button onclick="restoreFromText()">Restore Data</button>
+</div>
+
+<!-- RESULTS -->
+<div class="container">
+<h3>Search Results</h3>
+<div id="output"></div>
+</div>
+
+<script>
+
+let services = JSON.parse(localStorage.getItem("services")) || [
+
+{
+name:"PAN Card",
+keywords:"pan nsdl uti",
+documents:"Aadhaar, Photo, Mobile",
+steps:"Login → Form → Payment → Submit",
+time:"10 mins"
+},
+
+{
+name:"GST Registration",
+keywords:"gst registration",
+documents:"Aadhaar, PAN, Bank, Photo",
+steps:"Part A → OTP → Part B → Upload → Submit",
+time:"30-45 mins"
+}
+
+];
+
+function saveLocal(){
+localStorage.setItem("services", JSON.stringify(services));
+}
+
+/* SEARCH */
+function searchService(){
+let input = document.getElementById("search").value.toLowerCase();
+let output = "";
+
+services.forEach((s,i)=>{
+if(s.name.toLowerCase().includes(input) || s.keywords.includes(input)){
+output += `
+<div class="result">
+<h3>${s.name}</h3>
+<p><span class="highlight">Documents:</span> ${s.documents}</p>
+<p><span class="highlight">Steps:</span> ${s.steps}</p>
+<p><span class="highlight">Time:</span> ${s.time}</p>
+
+<button class="small-btn" onclick="loadEdit(${i})">Edit</button>
+<button class="small-btn delete" onclick="deleteService(${i})">Delete</button>
+</div>
+`;
+}
+});
+
+document.getElementById("output").innerHTML = output || "No service found";
+}
+
+/* ADD */
+function addService(){
+let name = document.getElementById("newName").value;
+
+if(name===""){
+alert("Enter Service Name");
+return;
+}
+
+services.push({
+name,
+keywords: document.getElementById("newKeywords").value,
+documents: document.getElementById("newDocuments").value,
+steps: document.getElementById("newSteps").value,
+time: document.getElementById("newTime").value
+});
+
+saveLocal();
+clearAddForm();
+searchService();
+}
+
+/* EDIT LOAD */
+function loadEdit(i){
+let s = services[i];
+
+document.getElementById("editIndex").value = i;
+document.getElementById("editName").value = s.name;
+document.getElementById("editKeywords").value = s.keywords;
+document.getElementById("editDocuments").value = s.documents;
+document.getElementById("editSteps").value = s.steps;
+document.getElementById("editTime").value = s.time;
+}
+
+/* UPDATE */
+function updateService(){
+let i = document.getElementById("editIndex").value;
+
+if(i===""){
+alert("Select service to edit");
+return;
+}
+
+services[i] = {
+name: document.getElementById("editName").value,
+keywords: document.getElementById("editKeywords").value,
+documents: document.getElementById("editDocuments").value,
+steps: document.getElementById("editSteps").value,
+time: document.getElementById("editTime").value
+};
+
+saveLocal();
+clearEditForm();
+searchService();
+}
+
+/* DELETE */
+function deleteService(i){
+if(confirm("Delete this service?")){
+services.splice(i,1);
+saveLocal();
+searchService();
+}
+}
+
+/* WHATSAPP BACKUP */
+function backupWhatsApp(){
+let data = JSON.stringify(services);
+let message = encodeURIComponent("CSC Backup:\n" + data);
+window.open("https://wa.me/?text=" + message, "_blank");
+}
+
+/* RESTORE */
+function restoreFromText(){
+let text = document.getElementById("restoreBox").value;
+
+if(text.trim() === ""){
+alert("Paste backup data");
+return;
+}
+
+try{
+text = text.replace("CSC Backup:", "").trim();
+services = JSON.parse(text);
+
+saveLocal();
+searchService();
+
+alert("Data Restored Successfully");
+
+}catch(e){
+alert("Invalid backup data");
+}
+}
+
+/* CLEAR */
+function clearAddForm(){
+document.getElementById("newName").value="";
+document.getElementById("newKeywords").value="";
+document.getElementById("newDocuments").value="";
+document.getElementById("newSteps").value="";
+document.getElementById("newTime").value="";
+}
+
+function clearEditForm(){
+document.getElementById("editIndex").value="";
+document.getElementById("editName").value="";
+document.getElementById("editKeywords").value="";
+document.getElementById("editDocuments").value="";
+document.getElementById("editSteps").value="";
+document.getElementById("editTime").value="";
+}
+
+searchService();
+
+</script>
+
+</body>
+</html>

@@ -45,7 +45,7 @@ background:#ecf0f1;
 padding:10px;
 border-radius:5px;
 margin-top:10px;
-white-space:pre-line; /* IMPORTANT FOR MULTILINE */
+white-space:pre-line;
 }
 
 .highlight{
@@ -105,6 +105,9 @@ background:#25D366;
 <textarea id="newSteps" placeholder="Steps"></textarea>
 <input type="text" id="newTime" placeholder="Time">
 
+<!-- NEW -->
+<input type="text" id="newCharge" placeholder="Charge (₹)">
+
 <textarea id="newDownload" placeholder="Download / Print Steps (Example: Login → Enter ARN → Download → Print)"></textarea>
 <textarea id="newNote" placeholder="Notes (extra details)"></textarea>
 
@@ -122,6 +125,9 @@ background:#25D366;
 <input type="text" id="editDocuments" placeholder="Documents">
 <textarea id="editSteps" placeholder="Steps"></textarea>
 <input type="text" id="editTime" placeholder="Time">
+
+<!-- NEW -->
+<input type="text" id="editCharge" placeholder="Charge (₹)">
 
 <textarea id="editDownload" placeholder="Download / Print Steps"></textarea>
 <textarea id="editNote" placeholder="Notes"></textarea>
@@ -156,10 +162,16 @@ localStorage.setItem("services", JSON.stringify(services));
 
 /* SEARCH */
 function searchService(){
+
 let input = document.getElementById("search").value.toLowerCase();
 let output = "";
 
-services.forEach((s,i)=>{
+/* NEW: SORT WITHOUT CHANGING ORIGINAL */
+let sorted = [...services].sort((a,b)=>a.name.localeCompare(b.name));
+
+sorted.forEach((s)=>{
+let i = services.indexOf(s);
+
 if(s.name.toLowerCase().includes(input) || s.keywords.includes(input)){
 output += `
 <div class="result">
@@ -168,6 +180,8 @@ output += `
 <b>Documents:</b>\n${s.documents}\n
 <b>Steps:</b>\n${s.steps}\n
 <b>Time:</b> ${s.time}\n
+
+${s.charge ? `<b>Charge:</b> ₹${s.charge}\n` : ""}
 
 ${s.download ? `<b>Download / Print Steps:</b>\n${s.download}\n` : ""}
 
@@ -198,6 +212,10 @@ keywords: document.getElementById("newKeywords").value,
 documents: document.getElementById("newDocuments").value,
 steps: document.getElementById("newSteps").value,
 time: document.getElementById("newTime").value,
+
+/* NEW */
+charge: document.getElementById("newCharge").value,
+
 download: document.getElementById("newDownload").value,
 note: document.getElementById("newNote").value
 });
@@ -217,6 +235,10 @@ document.getElementById("editKeywords").value = s.keywords;
 document.getElementById("editDocuments").value = s.documents;
 document.getElementById("editSteps").value = s.steps;
 document.getElementById("editTime").value = s.time;
+
+/* NEW */
+document.getElementById("editCharge").value = s.charge || "";
+
 document.getElementById("editDownload").value = s.download || "";
 document.getElementById("editNote").value = s.note || "";
 }
@@ -236,6 +258,10 @@ keywords: document.getElementById("editKeywords").value,
 documents: document.getElementById("editDocuments").value,
 steps: document.getElementById("editSteps").value,
 time: document.getElementById("editTime").value,
+
+/* NEW */
+charge: document.getElementById("editCharge").value,
+
 download: document.getElementById("editDownload").value,
 note: document.getElementById("editNote").value
 };
@@ -291,6 +317,7 @@ document.getElementById("newKeywords").value="";
 document.getElementById("newDocuments").value="";
 document.getElementById("newSteps").value="";
 document.getElementById("newTime").value="";
+document.getElementById("newCharge").value="";
 document.getElementById("newDownload").value="";
 document.getElementById("newNote").value="";
 }
@@ -302,6 +329,7 @@ document.getElementById("editKeywords").value="";
 document.getElementById("editDocuments").value="";
 document.getElementById("editSteps").value="";
 document.getElementById("editTime").value="";
+document.getElementById("editCharge").value="";
 document.getElementById("editDownload").value="";
 document.getElementById("editNote").value="";
 }
